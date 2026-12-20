@@ -41,9 +41,65 @@ public class AdCommands implements CommandExecutor {
             return handleDenyAd(sender, args);
         } else if (cmd.equals("listads")) {
             return handleListAds(sender);
+        } else if (cmd.equals("removead")) {
+            return handleRemoveAd(sender, args);
+        } else if (cmd.equals("billboard")) {
+            return handleReload(sender, args);
         }
 
         return false;
+    }
+
+    private boolean handleRemoveAd(CommandSender sender, String[] args) {
+        if (!sender.hasPermission("billboard.moderate")) {
+            sender.sendMessage(ChatColor.RED + "You don't have permission to remove ads!");
+            return true;
+        }
+
+        if (args.length < 1) {
+            sender.sendMessage(ChatColor.RED + "Usage: /removead <#> (see /listads)");
+            return true;
+        }
+
+        try {
+            int index = Integer.parseInt(args[0]) - 1;
+            List<ActiveAd> adList = new ArrayList<>(adManager.getActiveAds());
+
+            if (index < 0 || index >= adList.size()) {
+                sender.sendMessage(ChatColor.RED + "Invalid ad number!");
+                return true;
+            }
+
+            ActiveAd ad = adList.get(index);
+            adManager.removeActiveAd(ad);
+
+            sender.sendMessage(ChatColor.GREEN + "Ad by " + ad.getPlayerName() + " removed from circulation.");
+
+            Player player = plugin.getServer().getPlayer(ad.getPlayerName());
+            if (player != null) {
+                player.sendMessage(ChatColor.RED + "Your ad was removed by a moderator.");
+            }
+        } catch (NumberFormatException e) {
+            sender.sendMessage(ChatColor.RED + "Invalid number!");
+        }
+
+        return true;
+    }
+
+    private boolean handleReload(CommandSender sender, String[] args) {
+        if (args.length < 1 || !args[0].equalsIgnoreCase("reload")) {
+            sender.sendMessage(ChatColor.RED + "Usage: /billboard reload");
+            return true;
+        }
+
+        if (!sender.hasPermission("billboard.reload")) {
+            sender.sendMessage(ChatColor.RED + "You don't have permission to reload Billboard!");
+            return true;
+        }
+
+        plugin.reload();
+        sender.sendMessage(ChatColor.GREEN + "Billboard config, broadcasts and ads reloaded.");
+        return true;
     }
 
     private boolean handleBuyAd(CommandSender sender, String[] args) {

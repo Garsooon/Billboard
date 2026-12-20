@@ -48,12 +48,12 @@ public class billboard extends JavaPlugin {
         getCommand("approvead").setExecutor(adCommands);
         getCommand("denyad").setExecutor(adCommands);
         getCommand("listads").setExecutor(adCommands);
+        getCommand("removead").setExecutor(adCommands);
+        getCommand("billboard").setExecutor(adCommands);
 
         getServer().getPluginManager().registerEvents(new PlayerJoinListener(this), this);
 
-        // Start broadcast task for ads
-        long interval = configManager.getBroadcastInterval() * 20L;
-        broadcastTaskId = getServer().getScheduler().scheduleSyncRepeatingTask(this, () -> adManager.broadcastRandomAd(getServer(), configManager), interval, interval);
+        scheduleAdBroadcast();
 
         // Start tick task to remove expired ads (checks every 5 minutes)
         tickTaskId = getServer().getScheduler().scheduleSyncRepeatingTask(this, () -> adManager.removeExpiredAds(getLogger()), 6000L, 6000L);
@@ -63,6 +63,19 @@ public class billboard extends JavaPlugin {
         autobroadcaster.start();
 
         getCommand("broadcast").setExecutor(new BroadcastCommands(autobroadcaster));
+    }
+
+    private void scheduleAdBroadcast() {
+        long interval = configManager.getBroadcastInterval() * 20L;
+        broadcastTaskId = getServer().getScheduler().scheduleSyncRepeatingTask(this, () -> adManager.broadcastRandomAd(getServer(), configManager), interval, interval);
+    }
+
+    public void reload() {
+        configManager.loadConfig();
+        adManager.reloadData();
+        autobroadcaster.reloadBroadcasts();
+        getServer().getScheduler().cancelTask(broadcastTaskId);
+        scheduleAdBroadcast();
     }
 
     @Override

@@ -141,6 +141,17 @@ public class AdManager {
         saveData();
     }
 
+    public void removeActiveAd(ActiveAd ad) {
+        activeAds.remove(ad);
+        saveData();
+    }
+
+    public void reloadData() {
+        pendingAds.clear();
+        activeAds.clear();
+        loadData();
+    }
+
     public void denyAd(AdRequest request) {
         double refund = configManager.getCostPerDay() * request.getDurationDays();
 

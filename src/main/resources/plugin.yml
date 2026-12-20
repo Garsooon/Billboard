@@ -20,12 +20,22 @@ commands:
   listads:
     description: List active ads
     permission: billboard.moderate
+  removead:
+    description: Remove an active ad from circulation
+    usage: /<command> <#>
+    permission: billboard.moderate
+  billboard:
+    description: Reload Billboard config, broadcasts and ads
+    usage: /<command> reload
   broadcast:
     description: Manage server broadcasts
     usage: /<command> <list|add|remove|reload>
     permission: billboard.broadcasts
 
 permissions:
+  billboard.reload:
+    description: Allows reloading the plugin
+    default: op
   billboard.moderate:
     description: Allows moderating ads
     default: op
